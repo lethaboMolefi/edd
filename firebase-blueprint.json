@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, default workspace pointer, and POPIA consent record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "defaultWorkspaceId": { "type": "string", "maxLength": 128 },
+        "popiaConsentAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "popiaConsentAt", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "A single South African small business workspace scoping all module data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array", "description": "Bounded list (max 25) of member UIDs for secure list queries." },
+        "businessProfile": { "type": "object", "description": "Business name, industry, city, logoUrl, brandColor, tone, services, whatsappNumber, website." },
+        "planId": { "type": "string", "enum": ["free", "starter", "pro"] },
+        "timezone": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "usage": { "type": "object", "description": "Monthly postsCount, aiGenerationsCount, storageBytes." },
+        "onboardingChecklist": { "type": "object", "description": "Progress flags for onboarding checklist." },
+        "comingSoonInterests": { "type": "array", "description": "Module IDs the workspace requested notifications for (max 10)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "memberIds", "businessProfile", "planId", "timezone", "currency", "usage", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Role-based access membership for a user inside a workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["owner", "admin", "editor", "viewer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workspaceId", "ownerId", "memberIds", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "ConnectedAccount": {
+      "title": "ConnectedAccount",
+      "description": "Public display metadata and health for a connected social account. Tokens are never stored here.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "platform": { "type": "string", "enum": ["facebook", "instagram", "tiktok", "youtube", "linkedin", "x"] },
+        "externalAccountId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "accountName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "handle": { "type": "string", "maxLength": 100 },
+        "accountType": { "type": "string", "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 512 },
+        "health": { "type": "string", "enum": ["ok", "expiring_soon", "reconnect_needed"] },
+        "connectedAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "expiresAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "creatorPrivacyOptions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "memberIds", "platform", "externalAccountId", "accountName", "health", "connectedAt", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded video metadata stored for reuse in the workspace Media Library.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "mimeType": { "type": "string", "minLength": 5, "maxLength": 64 },
+        "fileSizeBytes": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "aspectRatio": { "type": "string", "maxLength": 20 },
+        "thumbnailUrl": { "type": "string", "maxLength": 200000 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "memberIds", "title", "fileName", "storagePath", "mimeType", "fileSizeBytes", "durationSec", "width", "height", "aspectRatio", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "PostRecord": {
+      "title": "PostRecord",
+      "description": "Multi-platform social video post with main caption, per-platform overrides, and schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mediaTitle": { "type": "string", "maxLength": 180 },
+        "mediaThumbnailUrl": { "type": "string", "maxLength": 200000 },
+        "mainCaption": { "type": "string", "maxLength": 5000 },
+        "destinationAccountIds": { "type": "array" },
+        "overrides": { "type": "object" },
+        "mode": { "type": "string", "enum": ["now", "schedule", "draft"] },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "publishing", "published", "partial_failure", "failed", "cancelled"] },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "memberIds", "mediaId", "mainCaption", "destinationAccountIds", "mode", "status", "timezone", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PublishJob": {
+      "title": "PublishJob",
+      "description": "Server-managed per-destination publishing job. Read-only from client SDK.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["facebook", "instagram", "tiktok", "youtube", "linkedin", "x"] },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "queued", "uploading", "processing", "published", "failed", "cancelled"] },
+        "attempts": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "suggestedFix": { "type": "string", "maxLength": 500 },
+        "platformPostId": { "type": "string", "maxLength": 200 },
+        "platformPostUrl": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "postId", "workspaceId", "ownerId", "memberIds", "accountId", "platform", "status", "attempts", "createdAt", "updatedAt"]
+    },
+    "OAuthSecret": {
+      "title": "OAuthSecret",
+      "description": "Server-only encrypted access/refresh token reference. Never readable or writable by clients.",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string" },
+        "encryptedPayload": { "type": "string" },
+        "kmsKeyVersion": { "type": "string" }
+      },
+      "required": ["accountId", "encryptedPayload"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification scoped to a workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "level": { "type": "string", "enum": ["info", "success", "warning", "error"] },
+        "read": { "type": "boolean" },
+        "relatedPostId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "memberIds", "title", "message", "level", "read", "createdAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only audit trail of important workspace actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "workspaceId", "ownerId", "memberIds", "actorUid", "actorName", "action", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and POPIA consent record (owner-only)."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace root document holding business profile, plan, usage, and bounded memberIds."
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Workspace RBAC membership records (owner, admin, editor, viewer)."
+    },
+    "/workspaces/{workspaceId}/connectedAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ConnectedAccount" },
+      "description": "Public display info and health of connected social accounts (no tokens)."
+    },
+    "/workspaces/{workspaceId}/oauthSecrets/{accountId}": {
+      "schema": { "$ref": "#/entities/OAuthSecret" },
+      "description": "Server-only encrypted OAuth tokens. Completely blocked from client SDK."
+    },
+    "/workspaces/{workspaceId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Uploaded video metadata for the workspace Media Library."
+    },
+    "/workspaces/{workspaceId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/PostRecord" },
+      "description": "Scheduled, published, failed, and draft social posts."
+    },
+    "/workspaces/{workspaceId}/posts/{postId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/PublishJob" },
+      "description": "Server-managed per-destination publishing jobs. Clients cannot write job statuses."
+    },
+    "/workspaces/{workspaceId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Workspace in-app notifications."
+    },
+    "/workspaces/{workspaceId}/auditLog/{entryId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable workspace audit log."
+    }
+  }
+}

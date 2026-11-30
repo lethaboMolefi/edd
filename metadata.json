@@ -1,0 +1,8 @@
+{
+  "name": "DingDong",
+  "description": "Digital operations platform for South African small businesses — publish videos across Facebook, Instagram, TikTok, YouTube, LinkedIn, and X from one place.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

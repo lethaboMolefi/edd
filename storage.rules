@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny everything
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isWorkspaceMember(workspaceId) {
+      return isSignedIn() && (
+        firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid
+        || request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.memberIds
+      );
+    }
+
+    function isWorkspaceEditorPlus(workspaceId) {
+      return isWorkspaceMember(workspaceId) && (
+        firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid
+        || firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.role in ['owner', 'admin', 'editor']
+      );
+    }
+
+    // Workspace video uploads: strictly video/* MIME types, max 1GB per upload
+    match /workspaces/{workspaceId}/videos/{mediaId}/{fileName} {
+      allow read: if isWorkspaceMember(workspaceId);
+      allow write: if isWorkspaceEditorPlus(workspaceId)
+        && request.resource.size > 0
+        && request.resource.size <= 1073741824
+        && request.resource.contentType.matches('video/.*');
+      allow delete: if isWorkspaceEditorPlus(workspaceId);
+    }
+
+    // Workspace thumbnails & brand logos: strictly image/* MIME types, max 5MB
+    match /workspaces/{workspaceId}/assets/{fileName} {
+      allow read: if isWorkspaceMember(workspaceId);
+      allow write: if isWorkspaceEditorPlus(workspaceId)
+        && request.resource.size > 0
+        && request.resource.size <= 5242880
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isWorkspaceEditorPlus(workspaceId);
+    }
+  }
+}
